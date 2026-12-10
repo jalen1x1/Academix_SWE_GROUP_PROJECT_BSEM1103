@@ -186,7 +186,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
             const SizedBox(width: 10),
             const Text(
-              'EduTrack',
+              'Academix',
               style: TextStyle(
                 color: _ink,
                 fontSize: 20,

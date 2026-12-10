@@ -2,7 +2,7 @@ import 'package:local_auth/local_auth.dart';
 
 class BiometricUnlockService {
   BiometricUnlockService([LocalAuthentication? authentication])
-      : _authentication = authentication ?? LocalAuthentication();
+    : _authentication = authentication ?? LocalAuthentication();
 
   final LocalAuthentication _authentication;
 
@@ -16,7 +16,7 @@ class BiometricUnlockService {
     if (!await isAvailable()) return false;
 
     return _authentication.authenticate(
-      localizedReason: 'Unlock your existing EduTrack session',
+      localizedReason: 'Unlock your existing Academix session',
       persistAcrossBackgrounding: false,
     );
   }

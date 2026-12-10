@@ -1,9 +1,7 @@
 import 'grading_models.dart';
 
 class GradingEngine {
-  const GradingEngine({
-    required this.boundaries,
-  });
+  const GradingEngine({required this.boundaries});
 
   final List<GradeBoundary> boundaries;
 
@@ -11,6 +9,29 @@ class GradingEngine {
     required List<AssessmentWeight> weights,
     required List<AssessmentScore> scores,
   }) {
+    if (weights.isEmpty) {
+      throw ArgumentError('At least one assessment is required.');
+    }
+
+    final assessmentIds = <String>{};
+    for (final weight in weights) {
+      if (!assessmentIds.add(weight.assessmentId) ||
+          !weight.maximumScore.isFinite ||
+          weight.maximumScore <= 0 ||
+          !weight.weightPercentage.isFinite ||
+          weight.weightPercentage < 0 ||
+          weight.weightPercentage > 100) {
+        throw ArgumentError('Invalid assessment configuration.');
+      }
+    }
+
+    final scoreIds = <String>{};
+    for (final score in scores) {
+      if (!scoreIds.add(score.assessmentId)) {
+        throw ArgumentError('Duplicate assessment score.');
+      }
+    }
+
     final totalWeight = weights.fold<double>(
       0,
       (total, weight) => total + weight.weightPercentage,
@@ -18,10 +39,6 @@ class GradingEngine {
 
     if ((totalWeight - 100).abs() > 0.001) {
       throw ArgumentError('Assessment weights must equal 100%.');
-    }
-
-    if (weights.isEmpty) {
-      throw ArgumentError('At least one assessment is required.');
     }
 
     var weightedTotal = 0.0;
@@ -34,10 +51,14 @@ class GradingEngine {
         }
       }
 
-      if (score == null || score.status != ScoreStatus.numerical || score.score == null) {
+      if (score == null ||
+          score.status != ScoreStatus.numerical ||
+          score.score == null) {
         throw ArgumentError('All numerical assessment scores are required.');
       }
-      if (score.score! < 0 || score.score! > weight.maximumScore) {
+      if (!score.score!.isFinite ||
+          score.score! < 0 ||
+          score.score! > weight.maximumScore) {
         throw ArgumentError('A score exceeds its assessment maximum.');
       }
 
@@ -68,7 +89,9 @@ class GradingEngine {
       }
     }
 
-    throw ArgumentError('No configured grade boundary includes this percentage.');
+    throw ArgumentError(
+      'No configured grade boundary includes this percentage.',
+    );
   }
 
   GpaResult calculateGpa(List<GpaCourse> courses) {
@@ -81,12 +104,21 @@ class GradingEngine {
         continue;
       }
 
-      if (course.status == ScoreStatus.dna || course.status == ScoreStatus.dns) {
+      if (course.status == ScoreStatus.dna ||
+          course.status == ScoreStatus.dns) {
         continue;
       }
 
       if (course.gradePoint == null) {
-        throw ArgumentError('Numerical courses require a configured grade point.');
+        throw ArgumentError(
+          'Numerical courses require a configured grade point.',
+        );
+      }
+      if (!course.creditUnits.isFinite ||
+          course.creditUnits < 0 ||
+          !course.gradePoint!.isFinite ||
+          course.gradePoint! < 0) {
+        throw ArgumentError('Invalid course credits or grade point.');
       }
 
       includedCredits += course.creditUnits;

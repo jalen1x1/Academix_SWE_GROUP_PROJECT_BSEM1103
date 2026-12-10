@@ -17,7 +17,7 @@ Copy [`.env.server.example`](.env.server.example) to `.env.server` for server-on
 Supabase server keys should be installed as backend secrets through the Supabase dashboard or CLI, not committed to the repository.
 
 
-EduTrack does not contain production database credentials.
+Academix does not contain production database credentials in its tracked configuration.
 
 Create a Supabase project and configure the Flutter app using Dart define values:
 
@@ -25,17 +25,11 @@ Create a Supabase project and configure the Flutter app using Dart define values
 flutter run --dart-define=SUPABASE_URL=https://hffucmxhvnpbconbyjtt.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_P-dFfIf-lNDwPpXM63-0Zg_hQm9RnH1
 ```
 
-Database migrations and privileged Edge Functions will be added in later phases.
+Migrations are present, but their deployment status must be reconciled with the connected database before any changes are applied.
 
 ## Phase 3 migrations
 
-Apply the academic migrations with the Supabase CLI:
-
-```powershell
-supabase login
-supabase link --project-ref your-project-ref
-supabase db push
-```
+Do not blindly apply migrations to an existing project. Direct RLS changes were made outside migration history. First inspect the live schema and migration history over a trusted connection, review a backup, and prepare and test a reconciliation plan in an isolated environment.
 
 The migrations create institution-scoped academic records, auth-user synchronization, role helpers, assignment and registration policies, and administrator or lecturer write boundaries.
 
@@ -43,7 +37,7 @@ Live deployment and independent RLS tests require a linked Supabase project and 
 
 ## Phase 5 result workflow
 
-The Phase 5 migration adds official result snapshots, review history, publications, corrections, audit hashing, and privileged transition RPCs. Direct authenticated writes to workflow tables are revoked.
+The Phase 5 migration defines result snapshots, review history, publications, corrections, audit hashing, and privileged transition RPCs. Its snapshot function does not calculate marks or grades, and score locking needs further work. Do not use it to publish official results until the workflow is repaired and tested server-side.
 
 ## Phase 6 student portal
 
@@ -68,7 +62,7 @@ The app includes connectivity monitoring, Drift local cache, biometric unlock, A
 Before a production release:
 
 1. Create and link the Supabase project.
-2. Apply migrations through `supabase db push`.
+2. Reconcile migration history and test reviewed migrations in an isolated environment before deployment.
 3. Run RLS tests for every role and institution scope.
 4. Configure Edge Functions and HMAC secrets outside Flutter.
 5. Configure FCM/APNS credentials and push delivery workers.

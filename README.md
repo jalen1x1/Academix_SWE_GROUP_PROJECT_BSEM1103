@@ -1,73 +1,44 @@
-# EduTrack
+# Academix
 
-EduTrack is a mobile-first digital examination and results management application built with Flutter and Supabase.
+Academix is an in-development Flutter and Supabase application for academic records and results management. It is not yet ready for production use.
 
-The current foundation provides the application shell, theme, routing, Supabase bootstrap, configuration validation, and email/password authentication entry point.
+## Current functionality and limitations
 
-## Prerequisites
+- Email/password sign-in, persistent Supabase sessions, sign-out, and role-aware dashboards for administrators, examination officers, lecturers, and students.
+- Institution-scoped academic records, assigned courses, gradebook, results review, student portal, analytics, notification, and report queue screens have implementation foundations. Their availability depends on the deployed database and permissions.
+- Grading boundaries and assessment weights are modeled as configuration; institutions must supply and verify their own regulations. DNA and DNS are currently excluded from the local GPA calculation pending institutional policy.
+- The checked-in result snapshot function currently creates results without calculated marks or grades. Score locking and the complete submission-to-publication workflow require server-side repair and independent permission testing. **Do not use the existing workflow to publish official results.**
+- Report generation is queued for a server worker; PDF, Excel, and transcript generation and delivery are not implemented end to end. Push delivery requires platform configuration and workers. Registration, password recovery, account management, and several administrative workflows remain incomplete.
 
-- Dart 3.13.7 or compatible
-- Flutter stable
-- A Supabase project
+## Stack and architecture
 
-## Supabase configuration
+Flutter and Dart provide the UI, Riverpod manages state, GoRouter handles navigation, and Supabase provides authentication and PostgreSQL. Feature code is under `lib/features`, shared routing and configuration under `lib/core`, and database migrations under `supabase/migrations`. UI route guards supplement, but do not replace, database authorization.
 
-Create a Supabase project and run the app with public client configuration only:
+## Setup and run
 
-```powershell
-flutter run --dart-define=SUPABASE_URL=https://hffucmxhvnpbconbyjtt.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_P-dFfIf-lNDwPpXM63-0Zg_hQm9RnH1
-```
-
-Use the publishable/anon key intended for client applications. Never place a service-role key in this project or in release configuration.
-
-If configuration is missing, the login screen identifies the required environment values.
-
-## Development
+Install Flutter with Dart 3.13.7 or a compatible SDK and obtain the Supabase project's **public** URL and publishable key. Never bundle a service-role or secret key into Flutter.
 
 ```powershell
 flutter pub get
-flutter analyze
-flutter test
-flutter run
+flutter run --dart-define=SUPABASE_URL=YOUR_SUPABASE_URL --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 ```
 
-## Architecture
+Replace the placeholders with public client values. VS Code launch profiles can also supply Dart defines. App identifiers, the existing deep-link scheme, and local cache names retain their previous values for compatibility.
 
-Phase 2 establishes:
+## Database and security
 
-- Feature-first source folders
-- Riverpod dependencies
-- GoRouter navigation
-- Light, dark, and system themes
-- Supabase authentication bootstrap
-- Secure environment configuration
-- Login and authenticated shell states
+The connected project is partially provisioned. Some RLS changes were applied directly and have not been reconciled with migration history. Inspect the live schema, grants, policies, functions, and migration history over a trusted connection and review a backup before preparing any deployment. Do not reset the database or run the untracked migration runner or an unreviewed `supabase db push`. A Data API 404 may mean a missing table or a table not exposed through grants.
 
-The role-aware dashboard is organized under `lib/features/dashboard/`:
+Before release, verify all role and institution boundaries, prevent edits to approved or published results, implement auditable corrections, configure authoritative grading rules, and test the complete workflow against an isolated environment. Rotate any credentials previously disclosed in chat and keep server secrets outside the repository and client build.
 
-- `domain/` contains role, navigation, and repository contracts.
-- `data/` reads active role assignments and academic records from Supabase.
-- `presentation/` contains Riverpod providers and responsive role-specific screens.
-
-Administrators, examination officers, lecturers, and students see different navigation. Accounts with multiple active roles can switch workspaces. Supabase RLS remains responsible for authorization.
-
-## Deployment status
-
-- Static analysis passes
-- Complete Flutter test suite passes
-- Web build artifacts are available in `build/web`
-- Android debug APK is available in `build/app/outputs/flutter-apk/app-debug.apk`
-- iOS archive requires macOS and Apple signing credentials
-- Windows desktop build requires the Visual Studio C++ workload
-- The connected project has academic structure tables, but results, submissions, and notifications tables are not yet available through its Data API. Their screens show an unavailable state.
-- Push notifications require FCM/APNS configuration and delivery workers
-
-## Supabase migrations
-
-Review and test migrations in a separate environment before deploying them. Some RLS changes were applied directly to the connected database, so reconcile its migration history before using `supabase db push`; an unreviewed push may conflict with existing objects. A typical linked-project workflow begins with:
+## Testing and builds
 
 ```powershell
-supabase login
-supabase link --project-ref your-project-ref
-supabase db push
+dart format lib test
+flutter analyze --no-pub
+flutter test --no-pub
+flutter build apk --debug --dart-define=SUPABASE_URL=YOUR_SUPABASE_URL --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+flutter build web --dart-define=SUPABASE_URL=YOUR_SUPABASE_URL --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 ```
+
+Platform release builds additionally require the appropriate SDK, signing and deployment configuration. iOS and macOS builds require macOS; Windows desktop builds require Visual Studio C++ tooling. Passing local tests does not establish backend security or production readiness.

@@ -23,21 +23,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     ),
     (
       title: 'Learn Anytime,\nAnywhere',
-      description: 'Access academic records and learning\nresources wherever you are.',
+      description:
+          'Access academic records and learning\nresources wherever you are.',
       accent: Color(0xFF4F46E5),
       icon: Icons.auto_stories_rounded,
       secondIcon: Icons.play_circle_rounded,
     ),
     (
-      title: 'EduTrack',
-      description: 'Learn, grow, and stay on track.\nYour academic journey simplified.',
+      title: 'Academix',
+      description:
+          'Learn, grow, and stay on track.\nYour academic journey simplified.',
       accent: Color(0xFF4F46E5),
       icon: Icons.school_rounded,
       secondIcon: Icons.schedule_rounded,
     ),
     (
       title: 'Build Skills,\nBuild Your Future',
-      description: 'Track progress and achieve your\nacademic goals with confidence.',
+      description:
+          'Track progress and achieve your\nacademic goals with confidence.',
       accent: Color(0xFF4F46E5),
       icon: Icons.menu_book_rounded,
       secondIcon: Icons.workspace_premium_rounded,
@@ -108,7 +111,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF4F46E5),
                         side: const BorderSide(color: Color(0xFF4F46E5)),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       child: const Text('Skip'),
                     ),
@@ -140,9 +145,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       onPressed: _next,
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF4F46E5),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
-                      child: Text(_page == _pages.length - 1 ? 'Get Started' : 'Next'),
+                      child: Text(
+                        _page == _pages.length - 1 ? 'Get Started' : 'Next',
+                      ),
                     ),
                   ),
                 ],
@@ -179,8 +188,7 @@ class _OnboardingPage extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: 54),
-          if (highlighted)
-            const SizedBox(height: 8),
+          if (highlighted) const SizedBox(height: 8),
           Text(
             title,
             textAlign: TextAlign.center,
@@ -210,82 +218,119 @@ class _OnboardingPage extends StatelessWidget {
                 height: 350,
                 width: 350,
                 child: Stack(
-              alignment: Alignment.center,
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  bottom: 24,
-                  child: Container(
-                    width: 320,
-                    height: 210,
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.12),
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(160),
-                        topRight: Radius.circular(160),
-                        bottomLeft: Radius.circular(72),
-                        bottomRight: Radius.circular(72),
+                  alignment: Alignment.center,
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      bottom: 24,
+                      child: Container(
+                        width: 320,
+                        height: 210,
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.12),
+                          borderRadius: const BorderRadius.only(
+                            topLeft: Radius.circular(160),
+                            topRight: Radius.circular(160),
+                            bottomLeft: Radius.circular(72),
+                            bottomRight: Radius.circular(72),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                Positioned(
-                  left: 24,
-                  bottom: 96,
-                  child: _Bubble(icon: Icons.person_rounded, size: 82, color: accent),
-                ),
-                Positioned(
-                  right: 24,
-                  bottom: 82,
-                  child: _Bubble(icon: secondIcon, size: 92, color: const Color(0xFF8B5CF6)),
-                ),
-                Positioned(
-                  bottom: 42,
-                  child: Container(
-                    width: 210,
-                    height: 250,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF2F3458),
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(color: const Color(0xFF111827), width: 8),
+                    Positioned(
+                      left: 24,
+                      bottom: 96,
+                      child: _Bubble(
+                        icon: Icons.person_rounded,
+                        size: 82,
+                        color: accent,
+                      ),
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (highlighted)
-                          const Text(
-                            'EduTrack',
-                            style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                    Positioned(
+                      right: 24,
+                      bottom: 82,
+                      child: _Bubble(
+                        icon: secondIcon,
+                        size: 92,
+                        color: const Color(0xFF8B5CF6),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 42,
+                      child: Container(
+                        width: 210,
+                        height: 250,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2F3458),
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(
+                            color: const Color(0xFF111827),
+                            width: 8,
                           ),
-                        const SizedBox(height: 12),
-                        Container(
-                          width: 82,
-                          height: 82,
-                          decoration: BoxDecoration(
-                            color: accent,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(icon, color: Colors.white, size: 44),
                         ),
-                        const SizedBox(height: 18),
-                        Container(width: 150, height: 12, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(6))),
-                        const SizedBox(height: 8),
-                        Container(width: 112, height: 12, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(6))),
-                      ],
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (highlighted)
+                              const Text(
+                                'Academix',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            const SizedBox(height: 12),
+                            Container(
+                              width: 82,
+                              height: 82,
+                              decoration: BoxDecoration(
+                                color: accent,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(icon, color: Colors.white, size: 44),
+                            ),
+                            const SizedBox(height: 18),
+                            Container(
+                              width: 150,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: Colors.white24,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Container(
+                              width: 112,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: Colors.white24,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-                Positioned(
-                  left: 38,
-                  top: 44,
-                  child: Icon(Icons.school_rounded, color: accent.withValues(alpha: 0.25), size: 42),
-                ),
-                Positioned(
-                  right: 42,
-                  top: 88,
-                  child: Icon(Icons.auto_stories_rounded, color: accent.withValues(alpha: 0.25), size: 42),
-                ),
-              ],
+                    Positioned(
+                      left: 38,
+                      top: 44,
+                      child: Icon(
+                        Icons.school_rounded,
+                        color: accent.withValues(alpha: 0.25),
+                        size: 42,
+                      ),
+                    ),
+                    Positioned(
+                      right: 42,
+                      top: 88,
+                      child: Icon(
+                        Icons.auto_stories_rounded,
+                        color: accent.withValues(alpha: 0.25),
+                        size: 42,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

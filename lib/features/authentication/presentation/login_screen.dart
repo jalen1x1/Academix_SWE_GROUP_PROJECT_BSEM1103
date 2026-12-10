@@ -103,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 18),
                     const Text(
-                      'EduTrack',
+                      'Academix',
                       style: TextStyle(
                         color: Color(0xFF192234),
                         fontSize: 20,

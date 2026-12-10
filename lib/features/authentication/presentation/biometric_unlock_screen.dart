@@ -28,7 +28,11 @@ class _BiometricUnlockScreenState extends State<BiometricUnlockScreen> {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Biometric unlock was not completed. Sign-in fallback remains available.')),
+      const SnackBar(
+        content: Text(
+          'Biometric unlock was not completed. Sign-in fallback remains available.',
+        ),
+      ),
     );
   }
 
@@ -41,12 +45,15 @@ class _BiometricUnlockScreenState extends State<BiometricUnlockScreen> {
           children: [
             const Icon(Icons.fingerprint, size: 64),
             const SizedBox(height: 16),
-            const Text('Unlock EduTrack'),
+            const Text('Unlock Academix'),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _checking ? null : _unlock,
               child: _checking
-                  ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : const Text('Use biometrics'),
             ),
             TextButton(
