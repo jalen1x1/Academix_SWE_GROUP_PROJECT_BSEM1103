@@ -116,6 +116,281 @@ class AcademicManagementScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _showCreateFaculty(BuildContext context, WidgetRef ref) async {
+    final formKey = GlobalKey<FormState>();
+    final codeController = TextEditingController();
+    final nameController = TextEditingController();
+
+    final created = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Create faculty'),
+        content: Form(
+          key: formKey,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextFormField(controller: codeController, decoration: const InputDecoration(labelText: 'Faculty code'), validator: (value) => value?.trim().isEmpty == true ? 'Enter a faculty code.' : null),
+            const SizedBox(height: 12),
+            TextFormField(controller: nameController, decoration: const InputDecoration(labelText: 'Faculty name'), validator: (value) => value?.trim().isEmpty == true ? 'Enter a faculty name.' : null),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
+          FilledButton(onPressed: () async {
+            if (!formKey.currentState!.validate()) return;
+            await ref.read(academicRepositoryProvider).createFaculty(code: codeController.text, name: nameController.text);
+            if (dialogContext.mounted) Navigator.of(dialogContext).pop(true);
+          }, child: const Text('Create')),
+        ],
+      ),
+    );
+
+    codeController.dispose();
+    nameController.dispose();
+    if (created == true) ref.invalidate(facultiesProvider);
+  }
+
+  Future<void> _showCreateDepartment(BuildContext context, WidgetRef ref) async {
+    final formKey = GlobalKey<FormState>();
+    final codeController = TextEditingController();
+    final nameController = TextEditingController();
+    String? facultyId;
+    final faculties = await ref.read(facultiesProvider.future);
+    if (!context.mounted) return;
+
+    final created = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Create department'),
+        content: Form(
+          key: formKey,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(decoration: const InputDecoration(labelText: 'Faculty'), items: faculties.map((item) => DropdownMenuItem(value: item.id, child: Text(item.name))).toList(), onChanged: (value) => facultyId = value, validator: (value) => value == null ? 'Select a faculty.' : null),
+            const SizedBox(height: 12),
+            TextFormField(controller: codeController, decoration: const InputDecoration(labelText: 'Department code'), validator: (value) => value?.trim().isEmpty == true ? 'Enter a department code.' : null),
+            const SizedBox(height: 12),
+            TextFormField(controller: nameController, decoration: const InputDecoration(labelText: 'Department name'), validator: (value) => value?.trim().isEmpty == true ? 'Enter a department name.' : null),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
+          FilledButton(onPressed: () async {
+            if (!formKey.currentState!.validate()) return;
+            await ref.read(academicRepositoryProvider).createDepartment(facultyId: facultyId!, code: codeController.text, name: nameController.text);
+            if (dialogContext.mounted) Navigator.of(dialogContext).pop(true);
+          }, child: const Text('Create')),
+        ],
+      ),
+    );
+
+    codeController.dispose();
+    nameController.dispose();
+    if (created == true) ref.invalidate(departmentsProvider);
+  }
+
+  Future<void> _showRegisterStudent(BuildContext context, WidgetRef ref) async {
+    final formKey = GlobalKey<FormState>();
+    final studentId = TextEditingController();
+    final firstName = TextEditingController();
+    final lastName = TextEditingController();
+    final email = TextEditingController();
+    final admissionYear = TextEditingController(text: DateTime.now().year.toString());
+    String? departmentId;
+    String? programmeId;
+    final departments = await ref.read(departmentsProvider.future);
+    final programmes = await ref.read(programmesProvider.future);
+    if (!context.mounted) return;
+
+    await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Register student'),
+        content: Form(
+          key: formKey,
+          child: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(controller: studentId, decoration: const InputDecoration(labelText: 'Student ID'), validator: (value) => value?.trim().isEmpty == true ? 'Enter a student ID.' : null),
+                  TextFormField(controller: firstName, decoration: const InputDecoration(labelText: 'First name'), validator: (value) => value?.trim().isEmpty == true ? 'Enter a first name.' : null),
+                  TextFormField(controller: lastName, decoration: const InputDecoration(labelText: 'Last name'), validator: (value) => value?.trim().isEmpty == true ? 'Enter a last name.' : null),
+                  TextFormField(controller: email, decoration: const InputDecoration(labelText: 'Email (optional)'), keyboardType: TextInputType.emailAddress),
+                  DropdownButtonFormField<String>(decoration: const InputDecoration(labelText: 'Department'), items: departments.map((item) => DropdownMenuItem(value: item.id, child: Text(item.name))).toList(), onChanged: (value) => departmentId = value, validator: (value) => value == null ? 'Select a department.' : null),
+                  DropdownButtonFormField<String>(decoration: const InputDecoration(labelText: 'Programme'), items: programmes.map((item) => DropdownMenuItem(value: item.id, child: Text(item.name))).toList(), onChanged: (value) => programmeId = value, validator: (value) => value == null ? 'Select a programme.' : null),
+                  TextFormField(controller: admissionYear, decoration: const InputDecoration(labelText: 'Admission year'), keyboardType: TextInputType.number, validator: (value) => int.tryParse(value ?? '') == null ? 'Enter a valid year.' : null),
+                ],
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
+          FilledButton(onPressed: () async {
+            if (!formKey.currentState!.validate()) return;
+            await ref.read(academicRepositoryProvider).registerStudent(studentId: studentId.text, firstName: firstName.text, lastName: lastName.text, departmentId: departmentId!, programmeId: programmeId!, admissionYear: int.parse(admissionYear.text), email: email.text);
+            if (dialogContext.mounted) Navigator.of(dialogContext).pop(true);
+          }, child: const Text('Register')),
+        ],
+      ),
+    );
+
+    for (final controller in [studentId, firstName, lastName, email, admissionYear]) {
+      controller.dispose();
+    }
+  }
+
+  Future<void> _showRegisterLecturer(BuildContext context, WidgetRef ref) async {
+    final formKey = GlobalKey<FormState>();
+    final staffId = TextEditingController();
+    final firstName = TextEditingController();
+    final lastName = TextEditingController();
+    final email = TextEditingController();
+    String? departmentId;
+    final departments = await ref.read(departmentsProvider.future);
+
+    await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Register lecturer'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(controller: staffId, decoration: const InputDecoration(labelText: 'Staff ID'), validator: (value) => value?.trim().isEmpty == true ? 'Enter a staff ID.' : null),
+              TextFormField(controller: firstName, decoration: const InputDecoration(labelText: 'First name'), validator: (value) => value?.trim().isEmpty == true ? 'Enter a first name.' : null),
+              TextFormField(controller: lastName, decoration: const InputDecoration(labelText: 'Last name'), validator: (value) => value?.trim().isEmpty == true ? 'Enter a last name.' : null),
+              TextFormField(controller: email, decoration: const InputDecoration(labelText: 'Email (optional)'), keyboardType: TextInputType.emailAddress),
+              DropdownButtonFormField<String>(decoration: const InputDecoration(labelText: 'Department'), items: departments.map((item) => DropdownMenuItem(value: item.id, child: Text(item.name))).toList(), onChanged: (value) => departmentId = value, validator: (value) => value == null ? 'Select a department.' : null),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
+          FilledButton(onPressed: () async {
+            if (!formKey.currentState!.validate()) return;
+            await ref.read(academicRepositoryProvider).registerLecturer(staffId: staffId.text, firstName: firstName.text, lastName: lastName.text, departmentId: departmentId!, email: email.text);
+            if (dialogContext.mounted) Navigator.of(dialogContext).pop(true);
+          }, child: const Text('Register')),
+        ],
+      ),
+    );
+
+    for (final controller in [staffId, firstName, lastName, email]) {
+      controller.dispose();
+    }
+  }
+
+  Future<void> _showCreateProgramme(BuildContext context, WidgetRef ref) async {
+    final formKey = GlobalKey<FormState>();
+    final codeController = TextEditingController();
+    final nameController = TextEditingController();
+    String? departmentId;
+    final departments = await ref.read(departmentsProvider.future);
+
+    await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Create programme'),
+        content: Form(
+          key: formKey,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(decoration: const InputDecoration(labelText: 'Department'), items: departments.map((item) => DropdownMenuItem(value: item.id, child: Text(item.name))).toList(), onChanged: (value) => departmentId = value, validator: (value) => value == null ? 'Select a department.' : null),
+            const SizedBox(height: 12),
+            TextFormField(controller: codeController, decoration: const InputDecoration(labelText: 'Programme code'), validator: (value) => value?.trim().isEmpty == true ? 'Enter a programme code.' : null),
+            const SizedBox(height: 12),
+            TextFormField(controller: nameController, decoration: const InputDecoration(labelText: 'Programme name'), validator: (value) => value?.trim().isEmpty == true ? 'Enter a programme name.' : null),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
+          FilledButton(onPressed: () async {
+            if (!formKey.currentState!.validate()) return;
+            await ref.read(academicRepositoryProvider).createProgramme(departmentId: departmentId!, code: codeController.text, name: nameController.text);
+            if (dialogContext.mounted) Navigator.of(dialogContext).pop(true);
+          }, child: const Text('Create')),
+        ],
+      ),
+    );
+
+    codeController.dispose();
+    nameController.dispose();
+    ref.invalidate(programmesProvider);
+  }
+
+  Future<void> _showAssignLecturer(BuildContext context, WidgetRef ref) async {
+    final formKey = GlobalKey<FormState>();
+    String? lecturerId;
+    String? courseId;
+    String? sessionId;
+    String? semesterId;
+    final lecturers = await ref.read(lecturersProvider.future);
+    final courses = await ref.read(coursesProvider.future);
+    final sessions = await ref.read(sessionsProvider.future);
+    final semesters = await ref.read(semestersProvider.future);
+
+    await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Assign lecturer to course'),
+        content: Form(
+          key: formKey,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(decoration: const InputDecoration(labelText: 'Lecturer'), items: lecturers.map((item) => DropdownMenuItem(value: item.id, child: Text('${item.staffId} - ${item.name}'))).toList(), onChanged: (value) => lecturerId = value, validator: (value) => value == null ? 'Select a lecturer.' : null),
+            DropdownButtonFormField<String>(decoration: const InputDecoration(labelText: 'Course'), items: courses.map((item) => DropdownMenuItem(value: item.id, child: Text('${item.code} - ${item.title}'))).toList(), onChanged: (value) => courseId = value, validator: (value) => value == null ? 'Select a course.' : null),
+            DropdownButtonFormField<String>(decoration: const InputDecoration(labelText: 'Academic session'), items: sessions.map((item) => DropdownMenuItem(value: item.id, child: Text(item.name))).toList(), onChanged: (value) => sessionId = value, validator: (value) => value == null ? 'Select a session.' : null),
+            DropdownButtonFormField<String>(decoration: const InputDecoration(labelText: 'Semester'), items: semesters.map((item) => DropdownMenuItem(value: item.id, child: Text(item.name))).toList(), onChanged: (value) => semesterId = value, validator: (value) => value == null ? 'Select a semester.' : null),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
+          FilledButton(onPressed: () async {
+            if (!formKey.currentState!.validate()) return;
+            await ref.read(academicRepositoryProvider).assignLecturerCourse(lecturerId: lecturerId!, courseId: courseId!, sessionId: sessionId!, semesterId: semesterId!);
+            if (dialogContext.mounted) Navigator.of(dialogContext).pop(true);
+          }, child: const Text('Assign')),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showRegisterStudentCourse(BuildContext context, WidgetRef ref) async {
+    final formKey = GlobalKey<FormState>();
+    String? studentId;
+    String? courseId;
+    String? sessionId;
+    String? semesterId;
+    final students = await ref.read(studentsProvider.future);
+    final courses = await ref.read(coursesProvider.future);
+    final sessions = await ref.read(sessionsProvider.future);
+    final semesters = await ref.read(semestersProvider.future);
+
+    await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Register student for course'),
+        content: Form(
+          key: formKey,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(decoration: const InputDecoration(labelText: 'Student'), items: students.map((item) => DropdownMenuItem(value: item.id, child: Text('${item.studentId} - ${item.name}'))).toList(), onChanged: (value) => studentId = value, validator: (value) => value == null ? 'Select a student.' : null),
+            DropdownButtonFormField<String>(decoration: const InputDecoration(labelText: 'Course'), items: courses.map((item) => DropdownMenuItem(value: item.id, child: Text('${item.code} - ${item.title}'))).toList(), onChanged: (value) => courseId = value, validator: (value) => value == null ? 'Select a course.' : null),
+            DropdownButtonFormField<String>(decoration: const InputDecoration(labelText: 'Academic session'), items: sessions.map((item) => DropdownMenuItem(value: item.id, child: Text(item.name))).toList(), onChanged: (value) => sessionId = value, validator: (value) => value == null ? 'Select a session.' : null),
+            DropdownButtonFormField<String>(decoration: const InputDecoration(labelText: 'Semester'), items: semesters.map((item) => DropdownMenuItem(value: item.id, child: Text(item.name))).toList(), onChanged: (value) => semesterId = value, validator: (value) => value == null ? 'Select a semester.' : null),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
+          FilledButton(onPressed: () async {
+            if (!formKey.currentState!.validate()) return;
+            await ref.read(academicRepositoryProvider).registerStudentCourse(studentId: studentId!, courseId: courseId!, sessionId: sessionId!, semesterId: semesterId!);
+            if (dialogContext.mounted) Navigator.of(dialogContext).pop(true);
+          }, child: const Text('Register')),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final courses = ref.watch(coursesProvider);
@@ -124,6 +399,36 @@ class AcademicManagementScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Academic Management'),
         actions: [
+          PopupMenuButton<String>(
+            tooltip: 'Add academic records',
+            onSelected: (value) {
+              switch (value) {
+                case 'faculty':
+                  _showCreateFaculty(context, ref);
+                case 'department':
+                  _showCreateDepartment(context, ref);
+                case 'programme':
+                  _showCreateProgramme(context, ref);
+                case 'student':
+                  _showRegisterStudent(context, ref);
+                case 'lecturer':
+                  _showRegisterLecturer(context, ref);
+                case 'assign_lecturer':
+                  _showAssignLecturer(context, ref);
+                case 'register_course':
+                  _showRegisterStudentCourse(context, ref);
+              }
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(value: 'faculty', child: Text('Create faculty')),
+              PopupMenuItem(value: 'department', child: Text('Create department')),
+              PopupMenuItem(value: 'programme', child: Text('Create programme')),
+              PopupMenuItem(value: 'student', child: Text('Register student')),
+              PopupMenuItem(value: 'lecturer', child: Text('Register lecturer')),
+              PopupMenuItem(value: 'assign_lecturer', child: Text('Assign lecturer to course')),
+              PopupMenuItem(value: 'register_course', child: Text('Register student for course')),
+            ],
+          ),
           IconButton(
             tooltip: 'Refresh',
             onPressed: () => ref.invalidate(coursesProvider),

@@ -127,6 +127,28 @@ class _GradebookScreenState extends ConsumerState<GradebookScreen> {
                 ],
               ),
               actions: [
+                if (score != null)
+                  TextButton.icon(
+                    onPressed: () async {
+                      try {
+                        await ref.read(gradebookRepositoryProvider).deleteScore(
+                              assessmentId: assessment.id,
+                              registrationId: student.registrationId,
+                            );
+                        if (dialogContext.mounted) {
+                          Navigator.of(dialogContext).pop(true);
+                        }
+                      } catch (_) {
+                        if (dialogContext.mounted) {
+                          ScaffoldMessenger.of(dialogContext).showSnackBar(
+                            const SnackBar(content: Text('Unable to delete score. Scores may be locked.')),
+                          );
+                        }
+                      }
+                    },
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Delete'),
+                  ),
                 TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(false),
                   child: const Text('Cancel'),

@@ -22,10 +22,10 @@ class _FakeDashboardRepository implements DashboardRepository {
   @override
   Future<DashboardIdentity> loadIdentity() async => DashboardIdentity(
     userId: 'user-id',
-    displayName: 'Alex Morgan',
-    email: 'alex@example.com',
+    displayName: 'Account User',
+    email: 'account@example.invalid',
     institutionId: 'institution-id',
-    institutionName: 'Test Institution',
+    institutionName: 'Example Institution',
     roles: [role, ?additionalRole],
   );
 
@@ -44,7 +44,7 @@ class _FakeDashboardRepository implements DashboardRepository {
   ) async => const [
     DashboardStudent(
       studentId: 'STU-001',
-      name: 'Taylor Green',
+      name: 'Student One',
       status: 'active',
     ),
   ];
@@ -84,26 +84,27 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await pumpDashboard(tester, role);
 
-      expect(find.text('Welcome, Alex Morgan'), findsOneWidget);
+      expect(find.text('Welcome, Account User'), findsOneWidget);
       expect(find.textContaining(role.label), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
       final navigation = find.byType(NavigationBar);
       expect(
         find.descendant(of: navigation, matching: find.text('Review')),
-        role == DashboardRole.examinationOfficer
+        role == DashboardRole.administrator
             ? findsOneWidget
             : findsNothing,
       );
       expect(
         find.descendant(of: navigation, matching: find.text('Students')),
-        role == DashboardRole.administrator ||
-                role == DashboardRole.examinationOfficer
+        role == DashboardRole.administrator
             ? findsOneWidget
             : findsNothing,
       );
       expect(
         find.descendant(of: navigation, matching: find.text('Results')),
-        role == DashboardRole.student ? findsOneWidget : findsNothing,
+        role == DashboardRole.student || role == DashboardRole.administrator
+            ? findsOneWidget
+            : findsNothing,
       );
       expect(tester.takeException(), isNull);
     });
@@ -122,7 +123,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Taylor Green'), findsOneWidget);
+      expect(find.text('Student One'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'missing');
     await tester.pumpAndSettle();
     expect(find.text('No matching students.'), findsOneWidget);
@@ -153,7 +154,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await pumpDashboard(tester, DashboardRole.student);
-    expect(find.text('Welcome, Alex Morgan'), findsOneWidget);
+      expect(find.text('Welcome, Account User'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -202,7 +203,7 @@ void main() {
         of: find.byType(NavigationBar),
         matching: find.text('Results'),
       ),
-      findsNothing,
+      findsOneWidget,
     );
     expect(tester.takeException(), isNull);
   });

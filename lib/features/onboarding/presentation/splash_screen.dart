@@ -50,8 +50,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   letterSpacing: 0,
                 ),
                 children: [
-                  TextSpan(text: 'Edu'),
-                  TextSpan(text: 'Track', style: TextStyle(color: Color(0xFF4F46E5))),
+                  TextSpan(text: 'Academix', style: TextStyle(color: Color(0xFF4F46E5))),
                 ],
               ),
             ),

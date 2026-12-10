@@ -45,6 +45,34 @@ class StudentPortalRepository {
     );
   }
 
+  Future<List<PublishedCourseResult>> listInstitutionPublishedResults() async {
+    final rows = await _client
+        .from('results')
+        .select('id, course_id, numerical_percentage, letter_grade, grade_point, published_at, courses(code, title, credit_units), academic_sessions(name), semesters(name)')
+        .eq('is_published', true)
+        .order('published_at', ascending: false);
+
+    return rows.map((row) {
+      final course = row['courses'] as Map<String, dynamic>?;
+      final session = row['academic_sessions'] as Map<String, dynamic>?;
+      final semester = row['semesters'] as Map<String, dynamic>?;
+
+      return PublishedCourseResult(
+        resultId: row['id'] as String,
+        courseId: row['course_id'] as String,
+        courseCode: course?['code'] as String? ?? 'N/A',
+        courseTitle: course?['title'] as String? ?? 'Course',
+        creditUnits: (course?['credit_units'] as num?)?.toDouble() ?? 0,
+        sessionName: session?['name'] as String? ?? 'Academic session',
+        semesterName: semester?['name'] as String? ?? 'Semester',
+        percentage: (row['numerical_percentage'] as num?)?.toDouble(),
+        letterGrade: row['letter_grade'] as String?,
+        gradePoint: (row['grade_point'] as num?)?.toDouble(),
+        publishedAt: DateTime.parse(row['published_at'] as String),
+      );
+    }).toList();
+  }
+
   Future<List<PublishedCourseResult>> listPublishedResults() async {
     final studentId = await _studentRecordId();
     final rows = await _client

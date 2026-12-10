@@ -10,5 +10,10 @@ Future<void> bootstrap() async {
   await Supabase.initialize(
     url: AppEnvironment.supabaseUrl,
     publishableKey: AppEnvironment.supabasePublishableKey,
+    authOptions: FlutterAuthClientOptions(
+      detectSessionInUriPredicate: (uri) =>
+          uri.scheme == 'edutrack' &&
+          uri.host == 'reset-password-callback',
+    ),
   );
 }

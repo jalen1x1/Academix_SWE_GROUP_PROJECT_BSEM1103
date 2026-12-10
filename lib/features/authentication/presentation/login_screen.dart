@@ -52,12 +52,9 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         context.go('/dashboard');
       }
-    } on AuthException {
+    } on AuthException catch (error) {
       if (mounted) {
-        setState(
-          () => _error =
-              'Unable to sign in. Check your credentials and try again.',
-        );
+        setState(() => _error = 'Sign-in failed: ${error.message}');
       }
     } catch (_) {
       if (mounted) {

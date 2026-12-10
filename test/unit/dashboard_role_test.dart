@@ -7,10 +7,7 @@ void main() {
       DashboardRole.fromDatabase('system_administrator'),
       DashboardRole.administrator,
     );
-    expect(
-      DashboardRole.fromDatabase('examination_officer'),
-      DashboardRole.examinationOfficer,
-    );
+    expect(DashboardRole.fromDatabase('examination_officer'), isNull);
     expect(DashboardRole.fromDatabase('lecturer'), DashboardRole.lecturer);
     expect(DashboardRole.fromDatabase('student'), DashboardRole.student);
     expect(DashboardRole.fromDatabase('unknown'), isNull);
@@ -28,10 +25,6 @@ void main() {
         isNot(contains(DashboardSection.students)),
       );
       expect(
-        DashboardRole.examinationOfficer.sections,
-        contains(DashboardSection.review),
-      );
-      expect(
         DashboardRole.administrator.sections,
         contains(DashboardSection.students),
       );
@@ -46,7 +39,7 @@ void main() {
       DashboardRole.administrator,
     });
     expect(requiredRolesForLocation('/results/review'), {
-      DashboardRole.examinationOfficer,
+      DashboardRole.administrator,
     });
     expect(requiredRolesForLocation('/gradebook/course/session/semester'), {
       DashboardRole.lecturer,

@@ -235,15 +235,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     DashboardSection.courses => _courses(account, role),
     DashboardSection.students => _students(account),
     DashboardSection.review => _review(),
-    DashboardSection.results => _results(),
+    DashboardSection.results => _results(role),
     DashboardSection.profile => _profile(account, role),
   };
 
   Widget _overview(DashboardIdentity account, DashboardRole role) {
     final courses = ref.watch(dashboardCoursesProvider((account, role)));
-    final showStudents =
-        role == DashboardRole.administrator ||
-        role == DashboardRole.examinationOfficer;
+    final showStudents = role == DashboardRole.administrator;
     final students = showStudents
         ? ref.watch(dashboardStudentsProvider(account))
         : null;
@@ -254,7 +252,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         if (role == DashboardRole.student) {
           ref.invalidate(publishedResultsProvider);
         }
-        if (role == DashboardRole.examinationOfficer) {
+        if (role == DashboardRole.administrator) {
           ref.invalidate(resultQueueProvider);
         }
       },
@@ -392,7 +390,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         color: const Color(0xFF16877F),
                       ),
                     ),
-                  if (role == DashboardRole.examinationOfficer)
+                  if (role == DashboardRole.administrator)
                     SizedBox(
                       width: width,
                       child: _Metric(
@@ -587,17 +585,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         ),
   );
 
-  Widget _results() => _page(
+  Widget _results(DashboardRole role) => _page(
     title: 'Results',
     subtitle: 'Published course results',
     child: ref
-        .watch(publishedResultsProvider)
+        .watch(role == DashboardRole.administrator
+            ? institutionPublishedResultsProvider
+            : publishedResultsProvider)
         .when(
           loading: () =>
               const _StateMessage(message: 'Loading results...', loading: true),
           error: (_, _) => _StateMessage(
             message: 'Published results are unavailable.',
-            onRetry: () => ref.invalidate(publishedResultsProvider),
+            onRetry: () => role == DashboardRole.administrator
+                ? ref.invalidate(institutionPublishedResultsProvider)
+                : ref.invalidate(publishedResultsProvider),
           ),
           data: (items) => items.isEmpty
               ? const _StateMessage(message: 'No published results yet.')
@@ -688,7 +690,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
 String _roleHeading(DashboardRole role) => switch (role) {
   DashboardRole.administrator => 'Institution overview',
-  DashboardRole.examinationOfficer => 'Examination office',
   DashboardRole.lecturer => 'Teaching workspace',
   DashboardRole.student => 'Your academic journey',
 };

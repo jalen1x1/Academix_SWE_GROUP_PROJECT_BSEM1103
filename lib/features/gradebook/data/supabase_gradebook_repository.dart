@@ -92,6 +92,15 @@ class SupabaseGradebookRepository implements GradebookRepository {
   }
 
   @override
+  Future<void> deleteScore({required String assessmentId, required String registrationId}) async {
+    await _client
+        .from('assessment_scores')
+        .delete()
+        .eq('assessment_id', assessmentId)
+        .eq('registration_id', registrationId);
+  }
+
+  @override
   Future<void> saveScore({
     required String assessmentId,
     required String registrationId,

@@ -19,6 +19,7 @@ abstract interface class GradebookRepository {
     required String semesterId,
   });
 
+  Future<void> deleteScore({required String assessmentId, required String registrationId});
   Future<void> saveScore({
     required String assessmentId,
     required String registrationId,

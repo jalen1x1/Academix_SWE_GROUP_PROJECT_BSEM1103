@@ -1,6 +1,5 @@
 enum DashboardRole {
   administrator('system_administrator', 'Administrator'),
-  examinationOfficer('examination_officer', 'Examination officer'),
   lecturer('lecturer', 'Lecturer'),
   student('student', 'Student');
 
@@ -24,7 +23,7 @@ Set<DashboardRole>? requiredRolesForLocation(String location) {
     return {DashboardRole.administrator};
   }
   if (location == '/results/review') {
-    return {DashboardRole.examinationOfficer};
+    return {DashboardRole.administrator};
   }
   if (location.startsWith('/gradebook/')) {
     return {DashboardRole.lecturer};
@@ -41,12 +40,8 @@ extension DashboardRoleSections on DashboardRole {
       DashboardSection.home,
       DashboardSection.students,
       DashboardSection.courses,
-      DashboardSection.profile,
-    ],
-    DashboardRole.examinationOfficer => const [
-      DashboardSection.home,
       DashboardSection.review,
-      DashboardSection.students,
+      DashboardSection.results,
       DashboardSection.profile,
     ],
     DashboardRole.lecturer => const [

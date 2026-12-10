@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/app_environment.dart';
 import '../../features/authentication/presentation/login_screen.dart';
+import '../../features/authentication/presentation/reset_password_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/academic/presentation/academic_management_screen.dart';
 import '../../features/gradebook/presentation/gradebook_screen.dart';
@@ -72,6 +73,10 @@ final appRouter = GoRouter(
       builder: (context, state) => const NotificationSettingsScreen(),
     ),
     GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+    GoRoute(
+      path: '/reset-password',
+      builder: (context, state) => const ResetPasswordScreen(),
+    ),
     GoRoute(
       path: '/dashboard',
       builder: (context, state) => const DashboardScreen(),

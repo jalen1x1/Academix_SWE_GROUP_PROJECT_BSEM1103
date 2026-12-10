@@ -12,6 +12,10 @@ final studentProfileProvider = FutureProvider<StudentProfileSummary>((ref) {
   return ref.watch(studentPortalRepositoryProvider).getProfile();
 });
 
+final institutionPublishedResultsProvider = FutureProvider<List<PublishedCourseResult>>((ref) {
+  return ref.watch(studentPortalRepositoryProvider).listInstitutionPublishedResults();
+});
+
 final publishedResultsProvider = FutureProvider<List<PublishedCourseResult>>((ref) {
   return ref.watch(studentPortalRepositoryProvider).listPublishedResults();
 });

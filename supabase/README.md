@@ -27,6 +27,50 @@ flutter run --dart-define=SUPABASE_URL=https://hffucmxhvnpbconbyjtt.supabase.co 
 
 Migrations are present, but their deployment status must be reconciled with the connected database before any changes are applied.
 
+## Bootstrap a system administrator
+
+1. In Supabase Dashboard, open **Authentication > Users** and invite the administrator's personal work email. Use only real institutional accounts.
+2. In **SQL Editor**, run the block below after replacing the email and institution code. This links the Auth user to the institution and grants the institution-scoped administrator role. Run it once; duplicate role assignments intentionally fail.
+
+```sql
+do $$
+declare
+	v_user_id uuid;
+	v_institution_id uuid;
+	v_role_id uuid;
+begin
+	select id into strict v_user_id
+	from auth.users
+	where lower(email) = lower('admin@your-institution.edu');
+
+	select id into strict v_institution_id
+	from public.institutions
+	where code = 'YOUR-INSTITUTION-CODE';
+
+	select id into strict v_role_id
+	from public.roles
+	where name = 'system_administrator';
+
+	update public.users
+	set institution_id = v_institution_id
+	where id = v_user_id;
+
+	if not found then
+		raise exception 'Auth user profile was not created.';
+	end if;
+
+	insert into public.user_roles (user_id, role_id, institution_id)
+	values (v_user_id, v_role_id, v_institution_id);
+end;
+$$;
+```
+
+The Auth trigger creates the `public.users` profile. The SQL assignment must be performed by a trusted project owner, never from Flutter or user-editable metadata. Keep `SUPABASE_SECRET_KEY` server-side.
+
+## Remove test records
+
+Before production use, review and run [backend/cleanup-test-data.sql](../backend/cleanup-test-data.sql) in the Supabase SQL Editor. Run only the preview first, verify every matching institution and account, then run the delete block. It targets only `TEST-*` institutions, the `EduTrack Test Institution` name, and `edutrack-*` addresses under `example.com`.
+
 ## Phase 3 migrations
 
 Do not blindly apply migrations to an existing project. Direct RLS changes were made outside migration history. First inspect the live schema and migration history over a trusted connection, review a backup, and prepare and test a reconciliation plan in an isolated environment.
@@ -37,7 +81,7 @@ Live deployment and independent RLS tests require a linked Supabase project and 
 
 ## Phase 5 result workflow
 
-The Phase 5 migration defines result snapshots, review history, publications, corrections, audit hashing, and privileged transition RPCs. Its snapshot function does not calculate marks or grades, and score locking needs further work. Do not use it to publish official results until the workflow is repaired and tested server-side.
+The Phase 5 migration defines result snapshots, review history, publications, corrections, audit hashing, and privileged transition RPCs. System administrators inherit Examination Officer permissions for review and publication. The examination_officer role is not used by the application. Follow-up migrations lock scores outside draft status, calculate weighted percentages and configured letter grades for approved snapshots, and reject empty, incomplete, or ungraded publication snapshots. Do not apply migrations to an existing project until migration history is reconciled, then verify the RPC behavior and RLS policies server-side with an isolated test database before publication.
 
 ## Phase 6 student portal
 
