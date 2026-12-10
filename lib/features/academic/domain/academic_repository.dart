@@ -16,8 +16,8 @@ abstract interface class AcademicRepository {
   Future<List<AcademicReference>> listSemesters();
   Future<void> registerStudentCourse({required String studentId, required String courseId, required String sessionId, required String semesterId});
   Future<List<CourseSummary>> listCourses();
-  Future<void> registerStudent({required String studentId, required String firstName, required String lastName, required String departmentId, required String programmeId, required int admissionYear, String? email});
-  Future<void> registerLecturer({required String staffId, required String firstName, required String lastName, required String departmentId, String? email});
+  Future<void> registerStudent({required String studentId, required String firstName, required String lastName, required String departmentId, required String programmeId, required int admissionYear, required String email, required String temporaryPassword});
+  Future<void> registerLecturer({required String staffId, required String firstName, required String lastName, required String departmentId, required String email, required String temporaryPassword});
   Future<List<StudentSummary>> listStudents();
   Future<List<LecturerSummary>> listLecturers();
   Future<void> assignLecturerCourse({required String lecturerId, required String courseId, required String sessionId, required String semesterId});

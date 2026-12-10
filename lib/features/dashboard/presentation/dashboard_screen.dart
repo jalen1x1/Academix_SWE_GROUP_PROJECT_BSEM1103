@@ -499,6 +499,57 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return _page(
       title: 'Students',
       subtitle: account.institutionName,
+      action: PopupMenuButton<String>(
+        tooltip: 'Add academic record',
+        onSelected: (value) => context.push('/academic?action=$value'),
+        itemBuilder: (context) => const [
+          PopupMenuItem(
+            value: 'student',
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.person_add_alt_1),
+              title: Text('Add student'),
+            ),
+          ),
+          PopupMenuItem(
+            value: 'lecturer',
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.school_outlined),
+              title: Text('Add lecturer'),
+            ),
+          ),
+          PopupMenuItem(
+            value: 'faculty',
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.account_balance_outlined),
+              title: Text('Add faculty'),
+            ),
+          ),
+          PopupMenuItem(
+            value: 'department',
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.domain_outlined),
+              title: Text('Add department'),
+            ),
+          ),
+          PopupMenuItem(
+            value: 'programme',
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Icons.school),
+              title: Text('Add programme'),
+            ),
+          ),
+        ],
+        child: FilledButton.icon(
+          onPressed: null,
+          icon: const Icon(Icons.add),
+          label: const Text('Add'),
+        ),
+      ),
       child: students.when(
         loading: () =>
             const _StateMessage(message: 'Loading students...', loading: true),
@@ -641,6 +692,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           subtitle: account.institutionName,
         ),
         const SizedBox(height: 20),
+        FilledButton.tonalIcon(
+          onPressed: () => context.push('/change-password'),
+          icon: const Icon(Icons.lock_reset),
+          label: const Text('Change password'),
+        ),
+        const SizedBox(height: 12),
         OutlinedButton.icon(
           onPressed: _signOut,
           icon: const Icon(Icons.logout),

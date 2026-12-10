@@ -119,30 +119,36 @@ class SupabaseAcademicRepository implements AcademicRepository {
   }
 
   @override
-  Future<void> registerStudent({required String studentId, required String firstName, required String lastName, required String departmentId, required String programmeId, required int admissionYear, String? email}) async {
+  Future<void> registerStudent({required String studentId, required String firstName, required String lastName, required String departmentId, required String programmeId, required int admissionYear, required String email, required String temporaryPassword}) async {
     final institutionId = await getCurrentInstitutionId();
-    await _client.from('students').insert({
-      'institution_id': institutionId,
-      'student_id': studentId.trim().toUpperCase(),
-      'first_name': firstName.trim(),
-      'last_name': lastName.trim(),
-      'department_id': departmentId,
-      'programme_id': programmeId,
-      'admission_year': admissionYear,
-      'email': email?.trim().isEmpty == true ? null : email?.trim(),
+    await _client.functions.invoke('provision-academic-user', body: {
+      'role': 'student',
+      'email': email.trim().toLowerCase(),
+      'password': temporaryPassword,
+      'displayName': '$firstName $lastName',
+      'studentId': studentId.trim().toUpperCase(),
+      'firstName': firstName.trim(),
+      'lastName': lastName.trim(),
+      'departmentId': departmentId,
+      'programmeId': programmeId,
+      'admissionYear': admissionYear,
+      'institutionId': institutionId,
     });
   }
 
   @override
-  Future<void> registerLecturer({required String staffId, required String firstName, required String lastName, required String departmentId, String? email}) async {
+  Future<void> registerLecturer({required String staffId, required String firstName, required String lastName, required String departmentId, required String email, required String temporaryPassword}) async {
     final institutionId = await getCurrentInstitutionId();
-    await _client.from('lecturers').insert({
-      'institution_id': institutionId,
-      'staff_id': staffId.trim().toUpperCase(),
-      'first_name': firstName.trim(),
-      'last_name': lastName.trim(),
-      'department_id': departmentId,
-      'email': email?.trim().isEmpty == true ? null : email?.trim(),
+    await _client.functions.invoke('provision-academic-user', body: {
+      'role': 'lecturer',
+      'email': email.trim().toLowerCase(),
+      'password': temporaryPassword,
+      'displayName': '$firstName $lastName',
+      'staffId': staffId.trim().toUpperCase(),
+      'firstName': firstName.trim(),
+      'lastName': lastName.trim(),
+      'departmentId': departmentId,
+      'institutionId': institutionId,
     });
   }
 

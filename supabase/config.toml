@@ -1,0 +1,2 @@
+[functions.provision-academic-user]
+verify_jwt = true

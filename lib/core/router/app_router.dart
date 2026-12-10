@@ -74,6 +74,10 @@ final appRouter = GoRouter(
     ),
     GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
     GoRoute(
+      path: '/change-password',
+      builder: (context, state) => const ResetPasswordScreen(title: 'Change password'),
+    ),
+    GoRoute(
       path: '/reset-password',
       builder: (context, state) => const ResetPasswordScreen(),
     ),
@@ -91,7 +95,9 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/academic',
-      builder: (context, state) => const AcademicManagementScreen(),
+      builder: (context, state) => AcademicManagementScreen(
+        initialAction: state.uri.queryParameters['action'],
+      ),
     ),
     GoRoute(
       path: '/student/dashboard',
