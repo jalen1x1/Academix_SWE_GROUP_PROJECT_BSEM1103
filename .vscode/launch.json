@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "EduTrack (Android Emulator)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "emulator-5554",
+      "toolArgs": [
+        "--dart-define=SUPABASE_URL=https://hffucmxhvnpbconbyjtt.supabase.co",
+        "--dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_P-dFfIf-lNDwPpXM63-0Zg_hQm9RnH1"
+      ]
+    },
+    {
+      "name": "EduTrack (Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "toolArgs": [
+        "--dart-define=SUPABASE_URL=https://hffucmxhvnpbconbyjtt.supabase.co",
+        "--dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_P-dFfIf-lNDwPpXM63-0Zg_hQm9RnH1"
+      ]
+    }
+  ]
+}

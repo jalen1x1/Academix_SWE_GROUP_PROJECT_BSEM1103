@@ -1,0 +1,14 @@
+{
+  "institutionId": "",
+  "facultyByDepartment": { "ICT": "", "ADI": "", "BMG": "", "CMB": "" },
+  "programmeByStudent": {},
+  "levelByStudentYear": { "2": "", "3": "", "4": "" },
+  "levelByCourseLevel": { "100": "", "200": "", "300": "", "400": "" },
+  "semesterByName": { "First": "", "Second": "" },
+  "sessionByName": { "2025/2026": "" },
+  "creditHoursAreCreditUnits": false,
+  "confirmGeneratedIdentifiers": false,
+  "droppedStatus": "",
+  "semesterMismatchResolution": {},
+  "auditDeleteResolution": {}
+}
